@@ -8,7 +8,7 @@ A centralized repository containing reusable Source Code Management (SCM) refere
 - `scm/branching-strategy.md` — Git branching workflows (`master`, `release`, `feature`)
 - `ci/jenkins/Jenkinsfile` — Declarative CI pipeline templates
 - `ci/github-actions/ci-pipeline.yml` — GitHub Actions workflow configs
-- `.github/workflows/` — Centralized CI/CD, lint, security scan, and `gh-pages` workflows
+- `.github/` — Centralized configuration and reusable GitHub Actions workflows connected to `CentralGitHubWorkflow`.
 - `README.md` — Project overview and documentation
 - `releasenotes.md` — Release notes and update history
 
