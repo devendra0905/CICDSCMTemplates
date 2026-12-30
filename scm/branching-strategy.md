@@ -29,7 +29,7 @@ This document defines the standardized Git workflow, branch governance, and roll
 
 ## Tag Retention Policy
 
-Managed automatically via `delete-old-tags.yaml`:
+Managed automatically via `delete-old-tags.yaml` (workflow_dispatch):
 - Protects the **oldest 3** initial baseline tags.
 - Protects the **latest 7** recent stable tags.
 - Deletes only intermediate `*_stable_*` tags.
