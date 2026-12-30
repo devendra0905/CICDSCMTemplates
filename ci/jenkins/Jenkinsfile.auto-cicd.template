@@ -1,0 +1,55 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME   = '<APP_NAME>'
+        IMAGE_NAME = '<IMAGE_NAME>'
+        CONTAINER  = '<CONTAINER_NAME>'
+        HOST_PORT  = '<HOST_PORT>'
+        APP_PORT   = '<APP_PORT>'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build Artifact') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest .'
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                    docker rm -f ${CONTAINER} || true
+                    docker run -d --name ${CONTAINER} -p ${HOST_PORT}:${APP_PORT} ${IMAGE_NAME}:${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                sh 'docker image prune -f'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Deployment succeeded for ${APP_NAME} build #${BUILD_NUMBER}"
+        }
+        failure {
+            echo "Deployment failed for ${APP_NAME} build #${BUILD_NUMBER}"
+        }
+    }
+}

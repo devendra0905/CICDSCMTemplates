@@ -1,0 +1,46 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'ROLLBACK_TAG', defaultValue: '', description: 'Enter stable tag (e.g. master_stable_2026-12-30_10-30)')
+        choice(name: 'ENVIRONMENT', choices: ['staging', 'production'], description: 'Target environment')
+    }
+
+    environment {
+        IMAGE_NAME = '<IMAGE_NAME>'
+    }
+
+    stages {
+        stage('Validate Input') {
+            steps {
+                script {
+                    if (!params.ROLLBACK_TAG?.trim()) {
+                        error('ROLLBACK_TAG parameter is required for manual deploy/rollback.')
+                    }
+                }
+            }
+        }
+
+        stage('Checkout Tag') {
+            steps {
+                sh "git fetch --tags && git checkout ${params.ROLLBACK_TAG}"
+            }
+        }
+
+        stage('Build & Deploy') {
+            steps {
+                script {
+                    def port = params.ENVIRONMENT == 'production' ? '8087' : '8086'
+                    def container = "app-${params.ENVIRONMENT}"
+                    sh """
+                        mvn clean package -DskipTests
+                        docker build -t ${IMAGE_NAME}:${params.ROLLBACK_TAG} .
+                        docker rm -f ${container} || true
+                        docker run -d --name ${container} -p ${port}:8080 ${IMAGE_NAME}:${params.ROLLBACK_TAG}
+                        docker image prune -f
+                    """
+                }
+            }
+        }
+    }
+}
